@@ -83,12 +83,21 @@ fun ScanScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val recentScans by viewModel.recentScans.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
     val scannerInactive = uiState.scannerInactive
     val cameraAreaWeight = if (uiState.showManualMode) 0.38f else 0.22f
     val listAreaWeight = 1f - cameraAreaWeight
 
     val cameraPermissionDeniedMsg = stringResource(R.string.camera_permission_required)
     val failedToStartCameraFormat = stringResource(R.string.failed_to_start_camera_format)
+    val duplicateNotice = stringResource(R.string.duplicate_kept_separate)
+
+    LaunchedEffect(uiState.duplicateNotice) {
+        if (uiState.duplicateNotice) {
+            snackbarHostState.showSnackbar(duplicateNotice)
+            viewModel.clearDuplicateNotice()
+        }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -170,6 +179,7 @@ fun ScanScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = { BottomNavigationBar(navController) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (showManualButton) {
                 Column(
@@ -302,7 +312,8 @@ fun ScanScreen(
                                             Barcode.FORMAT_CODE_128,
                                             Barcode.FORMAT_CODE_39,
                                             Barcode.FORMAT_CODE_93,
-                                            Barcode.FORMAT_ITF
+                                            Barcode.FORMAT_ITF,
+                                            Barcode.FORMAT_AZTEC
                                         )) {
                                         viewModel.onBarcodeScanned(barcode.rawValue ?: return@ScannerView)
                                     }
@@ -363,17 +374,6 @@ fun ScanScreen(
             barcode = uiState.pendingBarcode,
             onConfirm = { viewModel.onCopiesSelected(it) },
             onDismiss = { viewModel.cancelPendingScan() }
-        )
-    }
-
-    if (uiState.showDuplicateDialog) {
-        DuplicateCopiesDialog(
-            existingCopies = uiState.duplicateExistingCopies,
-            newCopies = uiState.duplicateNewCopies,
-            onAddCopies = { viewModel.mergeDuplicateItem() },
-            onReplaceCount = { viewModel.replaceDuplicateItem() },
-            onDismiss = { viewModel.dismissDuplicateDialog() },
-            productName = pendingDisplayName
         )
     }
 

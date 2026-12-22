@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
+import com.google.mlkit.vision.barcode.common.Barcode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -140,7 +141,11 @@ fun PairingScreen(
                     ) {
                         ScannerView(
                             cameraController = cameraController,
-                            onBarcodeScanned = { barcode -> barcode.rawValue?.let(viewModel::onQrScanned) },
+                            onBarcodeScanned = { barcode ->
+                                if (barcode.format == Barcode.FORMAT_QR_CODE || barcode.format == Barcode.FORMAT_AZTEC) {
+                                    barcode.rawValue?.let(viewModel::onQrScanned)
+                                }
+                            },
                             modifier = Modifier.fillMaxSize()
                         )
                         Column(

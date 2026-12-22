@@ -46,6 +46,7 @@ class ScanViewModel @Inject constructor(
         val showTagTypeDialog: Boolean = false,
         val showCopiesDialog: Boolean = false,
         val showDuplicateDialog: Boolean = false,
+        val duplicateNotice: Boolean = false,
         val pendingBarcode: String = "",
         val pendingItemCode: String? = null,
         val pendingProductName: String? = null,
@@ -249,16 +250,21 @@ class ScanViewModel @Inject constructor(
             val existing = repository.findByBarcodeTagUnit(barcode, tagType, unitType)
 
             if (existing != null) {
-                _uiState.update {
-                    it.copy(
-                        duplicateExistingCopies = existing.copies,
-                        duplicateNewCopies = copies,
-                        duplicateItemId = existing.id,
-                        pendingCopies = copies,
-                        showCopiesDialog = false,
-                        showDuplicateDialog = true
-                    )
-                }
+                val duplicateItem = ScannedItemEntity(
+                    barcode = barcode,
+                    itemCode = state.pendingItemCode ?: existing.itemCode,
+                    productName = state.pendingProductName ?: existing.productName,
+                    productNameArabic = state.pendingProductNameArabic ?: existing.productNameArabic,
+                    tagType = tagType,
+                    unitType = unitType,
+                    copies = copies,
+                    createdAt = System.currentTimeMillis(),
+                    updatedAt = System.currentTimeMillis()
+                )
+                repository.insertItem(duplicateItem)
+                resetPendingState()
+                _uiState.update { it.copy(duplicateNotice = true) }
+                startInactivityTimer()
             } else {
                 val newItem = ScannedItemEntity(
                     barcode = barcode,
@@ -316,6 +322,10 @@ class ScanViewModel @Inject constructor(
     fun dismissDuplicateDialog() {
         resetPendingState()
         startInactivityTimer()
+    }
+
+    fun clearDuplicateNotice() {
+        _uiState.update { it.copy(duplicateNotice = false) }
     }
 
     /** Cancels the in-flight scan (Tag/Unit/Copies dialog dismissed). */

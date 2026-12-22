@@ -178,6 +178,7 @@
     <string name="confirm_save_question">Confirm Save?</string>
     <string name="duplicate_add_copies">Add copies</string>
     <string name="duplicate_replace_count">Replace count</string>
+    <string name="duplicate_kept_separate">Duplicate detected. Added as a separate row.</string>
 
     <!-- Scan screen -->
     <string name="camera_permission_required">Camera permission required</string>
