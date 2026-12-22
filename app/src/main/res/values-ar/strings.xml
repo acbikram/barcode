@@ -178,6 +178,7 @@
     <string name="confirm_save_question">تأكيد الحفظ؟</string>
     <string name="duplicate_add_copies">إضافة النسخ</string>
     <string name="duplicate_replace_count">استبدال العدد</string>
+    <string name="duplicate_kept_separate">تم اكتشاف نسخة مكررة. تمت الإضافة كسجل منفصل.</string>
 
     <!-- شاشة المسح -->
     <string name="camera_permission_required">إذن الكاميرا مطلوب</string>
